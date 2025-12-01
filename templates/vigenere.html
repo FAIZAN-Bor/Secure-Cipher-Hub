@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigenère Cipher - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h1>Vigenère Cipher</h1>
+            <p>Polyalphabetic substitution cipher with keyword</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Input</h2>
+            
+            <div class="form-group">
+                <label for="text">Text:</label>
+                <textarea id="text" placeholder="Enter your text here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="keyword">Keyword:</label>
+                <input type="text" id="keyword" value="KEY" placeholder="Enter keyword">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptVigenere()">Encrypt</button>
+                <button class="btn btn-secondary" onclick="decryptVigenere()">Decrypt</button>
+                <button class="btn btn-success" onclick="showEncryptSteps()">Show Encrypt Steps</button>
+                <button class="btn btn-success" onclick="showDecryptSteps()">Show Decrypt Steps</button>
+                <button class="btn btn-danger" onclick="clearFields()">Clear</button>
+            </div>
+        </div>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div class="output-section">
+            <h2>Output</h2>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>✨ Information Security Project 2025 • Vigenère Cipher Module</p>
+    </footer>
+
+    <script>
+        async function encryptVigenere() {
+            const text = document.getElementById('text').value;
+            const keyword = document.getElementById('keyword').value;
+            
+            if (!text || !keyword) {
+                showOutput('Please enter text and keyword', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/vigenere/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: text, keyword: keyword })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Encryption Successful!\n\nCiphertext: ${data.ciphertext}`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function decryptVigenere() {
+            const text = document.getElementById('text').value;
+            const keyword = document.getElementById('keyword').value;
+            
+            if (!text || !keyword) {
+                showOutput('Please enter text and keyword', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/vigenere/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ciphertext: text, keyword: keyword })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Decryption Successful!\n\nPlaintext: ${data.plaintext}`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function showEncryptSteps() {
+            const text = document.getElementById('text').value;
+            const keyword = document.getElementById('keyword').value;
+            
+            if (!text || !keyword) {
+                showOutput('Please enter text and keyword', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/vigenere/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: text, keyword: keyword })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(data.calculation, 'info');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function showDecryptSteps() {
+            const text = document.getElementById('text').value;
+            const keyword = document.getElementById('keyword').value;
+            
+            if (!text || !keyword) {
+                showOutput('Please enter text and keyword', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/vigenere/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ciphertext: text, keyword: keyword })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(data.calculation, 'info');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        function clearFields() {
+            document.getElementById('text').value = '';
+            document.getElementById('output').textContent = '';
+        }
+
+        function showOutput(message, type = 'info') {
+            const outputBox = document.getElementById('output');
+            outputBox.textContent = message;
+            outputBox.className = 'output-box';
+            
+            if (type === 'success') {
+                outputBox.style.borderColor = '#43e97b';
+            } else if (type === 'error') {
+                outputBox.style.borderColor = '#f5576c';
+            } else {
+                outputBox.style.borderColor = '#2a2a4a';
+            }
+        }
+
+        function showSpinner(show) {
+            const spinner = document.getElementById('spinner');
+            spinner.className = show ? 'spinner active' : 'spinner';
+        }
+    </script>
+</body>
+</html>

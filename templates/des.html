@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Encryption - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <h1>🔒 DES Encryption</h1>
+            <p>Data Encryption Standard - 16 Feistel Rounds</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Configuration</h2>
+            
+            <div class="form-group">
+                <label for="key">Key (8 bytes / 16 hex chars):</label>
+                <input type="text" id="key" placeholder="Enter key or generate random">
+            </div>
+
+            <button class="btn btn-success" onclick="generateKey()">Generate Random Key</button>
+        </div>
+
+        <div class="form-section">
+            <h2>Input</h2>
+            
+            <div class="form-group">
+                <label for="text">Plaintext / Ciphertext:</label>
+                <textarea id="text" placeholder="Enter your text here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="iv">IV (for decryption, 16 hex chars):</label>
+                <input type="text" id="iv" placeholder="IV will be generated automatically for encryption">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptDES()">Encrypt</button>
+                <button class="btn btn-secondary" onclick="decryptDES()">Decrypt</button>
+                <button class="btn btn-success" onclick="showPermutation()">Show Permutation Info</button>
+                <button class="btn btn-danger" onclick="clearFields()">Clear</button>
+            </div>
+        </div>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div class="output-section">
+            <h2>Output</h2>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>✨ Information Security Project 2025 • DES Encryption Module</p>
+    </footer>
+
+    <script>
+        async function generateKey() {
+            try {
+                const response = await fetch('/api/des/generate-key');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('key').value = data.key;
+                    showOutput(`Random key generated:\n${data.key}`, 'success');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function encryptDES() {
+            const text = document.getElementById('text').value;
+            const key = document.getElementById('key').value;
+            
+            if (!text || !key) {
+                showOutput('Please enter text and key', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/des/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: text, key: key })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('iv').value = data.iv;
+                    showOutput(`Encryption Successful!\n\nKey (hex):\n${key}\n\nIV (hex):\n${data.iv}\n\nPlaintext:\n${text}\n\nCiphertext (hex):\n${data.ciphertext}\n\nDES Process:\n- Applied Initial Permutation (IP)\n- Performed 16 Feistel rounds\n- Applied Final Permutation (FP)`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function decryptDES() {
+            const text = document.getElementById('text').value;
+            const key = document.getElementById('key').value;
+            const iv = document.getElementById('iv').value;
+            
+            if (!text || !key || !iv) {
+                showOutput('Please enter ciphertext, key, and IV', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/des/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ciphertext: text, key: key, iv: iv })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Decryption Successful!\n\nKey (hex):\n${key}\n\nIV (hex):\n${iv}\n\nCiphertext (hex):\n${text}\n\nDecrypted Plaintext:\n${data.plaintext}`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function showPermutation() {
+            const text = document.getElementById('text').value;
+            const key = document.getElementById('key').value;
+            
+            if (!text || !key) {
+                showOutput('Please enter text and key', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/des/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: text, key: key })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(data.permutation_info, 'info');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        function clearFields() {
+            document.getElementById('text').value = '';
+            document.getElementById('iv').value = '';
+            document.getElementById('output').textContent = '';
+        }
+
+        function showOutput(message, type = 'info') {
+            const outputBox = document.getElementById('output');
+            outputBox.textContent = message;
+            outputBox.className = 'output-box';
+            
+            if (type === 'success') {
+                outputBox.style.borderColor = '#43e97b';
+            } else if (type === 'error') {
+                outputBox.style.borderColor = '#f5576c';
+            } else {
+                outputBox.style.borderColor = '#2a2a4a';
+            }
+        }
+
+        function showSpinner(show) {
+            const spinner = document.getElementById('spinner');
+            spinner.className = show ? 'spinner active' : 'spinner';
+        }
+    </script>
+</body>
+</html>

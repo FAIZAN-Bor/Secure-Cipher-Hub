@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Ctrl+K)">
+        <div class="theme-toggle-slider"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner active"></div>
+    </div>
+
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header">
+            <h1>📜 Caesar Shift Cipher</h1>
+            <p>Historic alphabetic rotation encryption technique</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Input Configuration
+                <span class="tooltip">ℹ️
+                    <span class="tooltip-text">Provide message text and rotation value (0-25) for processing</span>
+                </span>
+            </h2>
+            
+            <div class="form-group">
+                <label for="text">Message Content: <span class="kbd">Ctrl</span>+<span class="kbd">E</span> to encode</label>
+                <textarea id="text" placeholder="Type your message content here..." oninput="updateCharCount(this)"></textarea>
+                <span class="char-counter" id="charCounter">0 characters</span>
+            </div>
+
+            <div class="form-group">
+                <label for="shift">Shift Key: <span class="kbd">↑</span><span class="kbd">↓</span> to adjust</label>
+                <input type="range" id="shiftRange" min="0" max="25" value="3" oninput="updateShiftValue(this.value)" style="width: 100%; margin-bottom: 10px;">
+                <input type="number" id="shift" value="3" min="0" max="25" oninput="updateShiftRange(this.value)">
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptCaesar()" title="Ctrl+E">🔒 Encrypt</button>
+                <button class="btn btn-secondary" onclick="decryptCaesar()" title="Ctrl+D">🔓 Decrypt</button>
+                <button class="btn btn-success" onclick="showEncryptSteps()">📊 Encrypt Steps</button>
+                <button class="btn btn-success" onclick="showDecryptSteps()">📊 Decrypt Steps</button>
+                <button class="btn btn-danger" onclick="clearFields()" title="Ctrl+L">🗑️ Clear</button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <h2>Output</h2>
+            <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">📋 Copy</button>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🔒 SecureCipher Hub 2025 • Caesar Encryption Module</p>
+        <p style="margin-top: 10px; font-size: 0.85rem; opacity: 0.7;">
+            <span class="kbd">Ctrl+E</span> Encode | <span class="kbd">Ctrl+D</span> Decode | <span class="kbd">Ctrl+K</span> Switch Theme
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/caesar.js') }}"></script>
+</body>
+</html>

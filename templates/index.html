@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Suite - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <div class="theme-toggle-slider"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <div class="header-gradient">
+        <h1 class="main-title">🛡️ SECURECIPHER HUB</h1>
+        <p class="subtitle">Professional Cryptographic Operations Platform</p>
+    </div>
+    
+    <div class="decorative-line"></div>
+    
+    <div class="container">
+        <div class="cards-grid">
+            <!-- Classical Ciphers Card -->
+            <div class="module-card" data-color="#5b6fd8">
+                <div class="card-header">
+                    <span class="card-icon">📜</span>
+                    <div class="card-title-section">
+                        <h2>Historical Ciphers</h2>
+                        <p class="card-subtitle">5 Traditional Methods</p>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <p>Caesar Shift • Vigenère Square • Monoalphabetic<br>Playfair Matrix • Hill Mathematical</p>
+                </div>
+                <div class="card-buttons">
+                    <a href="/caesar" class="btn btn-primary">Caesar</a>
+                    <a href="/vigenere" class="btn btn-primary">Vigenère</a>
+                    <a href="/monoalphabetic" class="btn btn-primary">Mono</a>
+                    <a href="/playfair" class="btn btn-primary">Playfair</a>
+                    <a href="/hill" class="btn btn-primary">Hill</a>
+                </div>
+            </div>
+
+            <!-- AES Card -->
+            <div class="module-card" data-color="#e84c8f">
+                <div class="card-header">
+                    <span class="card-icon">🔰</span>
+                    <div class="card-title-section">
+                        <h2>AES Cryptography</h2>
+                        <p class="card-subtitle">Industry-Standard Security</p>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <p>128-bit Block Cipher • CBC Mode<br>PKCS7 Standard • Secure Key Generation</p>
+                </div>
+                <div class="card-buttons">
+                    <a href="/aes" class="btn btn-primary">Launch Module</a>
+                </div>
+            </div>
+
+            <!-- DES Card -->
+            <div class="module-card" data-color="#3da9fc">
+                <div class="card-header">
+                    <span class="card-icon">🔐</span>
+                    <div class="card-title-section">
+                        <h2>DES Algorithm</h2>
+                        <p class="card-subtitle">Classic Block Cipher</p>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <p>16-Round Feistel Network<br>Permutation & Substitution Boxes</p>
+                </div>
+                <div class="card-buttons">
+                    <a href="/des" class="btn btn-primary">Launch Module</a>
+                </div>
+            </div>
+
+            <!-- Diffie-Hellman Card -->
+            <div class="module-card" data-color="#2dd881">
+                <div class="card-header">
+                    <span class="card-icon">🗝️</span>
+                    <div class="card-title-section">
+                        <h2>Key Exchange Protocol</h2>
+                        <p class="card-subtitle">Diffie-Hellman Method</p>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <p>Asymmetric Key Agreement<br>Secure Channel Establishment</p>
+                </div>
+                <div class="card-buttons">
+                    <a href="/diffie-hellman" class="btn btn-primary">Launch Module</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🔒 SecureCipher Hub 2025 • Developed using Flask Framework & Contemporary Web Standards</p>
+        <p style="margin-top: 10px; font-size: 0.85rem; opacity: 0.7;">
+            Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> for theme switching
+        </p>
+    </footer>
+
+    <!-- Floating Action Button -->
+    <div class="fab" onclick="scrollToTop()" title="Scroll to Top">↑</div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

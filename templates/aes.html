@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Encryption - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Ctrl+K)">
+        <div class="theme-toggle-slider"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner active"></div>
+    </div>
+
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header" style="background: linear-gradient(145deg, #e84c8f 0%, #5b6fd8 100%);">
+            <h1>🔰 AES-128 Cryptography</h1>
+            <p>Industry Standard 128-bit Block Cipher • CBC Implementation</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Encryption Configuration
+                <span class="tooltip">ℹ️
+                    <span class="tooltip-text">128-bit (16-byte) key required in hexadecimal notation</span>
+                </span>
+            </h2>
+            
+            <div class="form-group">
+                <label for="key">Secret Key (32 hex characters): <span class="kbd">Ctrl</span>+<span class="kbd">G</span> for auto-generation</label>
+                <input type="text" id="key" placeholder="Enter key or generate random" maxlength="32" oninput="validateHexInput(this)">
+                <span class="char-counter" id="keyCounter">0/32 characters</span>
+            </div>
+
+            <button class="btn btn-success" onclick="generateKey()">✨ Auto-Generate Secure Key</button>
+        </div>
+
+        <div class="form-section">
+            <h2>Data Processing</h2>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('encrypt-tab')">Encode Mode</button>
+                <button class="tab" onclick="switchTab('decrypt-tab')">Decode Mode</button>
+            </div>
+            
+            <div id="encrypt-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="text">Plain Message: <span class="kbd">Ctrl</span>+<span class="kbd">E</span> to encode</label>
+                    <textarea id="text" placeholder="Type your plain message here..." oninput="updateCharCount(this)"></textarea>
+                    <span class="char-counter" id="charCounter">0 characters</span>
+                </div>
+            </div>
+
+            <div id="decrypt-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="text-decrypt">Encrypted Data (hexadecimal):</label>
+                    <textarea id="text-decrypt" placeholder="Paste encrypted hex data here..." oninput="validateHexInput(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="iv">Initialization Vector (32 hex):</label>
+                    <input type="text" id="iv" placeholder="Provide initialization vector" maxlength="32" oninput="validateHexInput(this)">
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptAES()" title="Ctrl+E">🔐 Encode Data</button>
+                <button class="btn btn-secondary" onclick="decryptAES()" title="Ctrl+D">🔑 Decode Data</button>
+                <button class="btn btn-success" onclick="showRoundInfo()">📊 Display Rounds</button>
+                <button class="btn btn-danger" onclick="clearFields()" title="Ctrl+L">♻️ Reset Form</button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <h2>Processing Results</h2>
+            <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">📋 Copy Result</button>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🔒 SecureCipher Hub 2025 • AES-128 Cryptography Module</p>
+        <p style="margin-top: 10px; font-size: 0.85rem; opacity: 0.7;">
+            <span class="kbd">Ctrl+E</span> Encode | <span class="kbd">Ctrl+D</span> Decode | <span class="kbd">Ctrl+G</span> Gen Key | <span class="kbd">Ctrl+K</span> Theme
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/aes.js') }}"></script>
+</body>
+</html>

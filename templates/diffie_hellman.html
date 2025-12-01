@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diffie-Hellman - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <h1>🔑 Diffie-Hellman Key Exchange</h1>
+            <p>Secure Key Exchange Algorithm</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Public Parameters</h2>
+            
+            <div class="form-group">
+                <label for="prime">Prime (p):</label>
+                <input type="number" id="prime" value="23">
+            </div>
+
+            <div class="form-group">
+                <label>Or select preset:</label>
+                <select id="preset" onchange="loadPreset()">
+                    <option value="">Select...</option>
+                    <option value="23">Small (23)</option>
+                    <option value="467">Medium (467)</option>
+                    <option value="2579">Large (2579)</option>
+                    <option value="32771">Very Large (32771)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="g">Primitive Root (g):</label>
+                <input type="number" id="g" value="5">
+            </div>
+
+            <button class="btn btn-success" onclick="findRoots()">Find Primitive Roots</button>
+        </div>
+
+        <div class="form-section">
+            <h2>Alice's Keys</h2>
+            
+            <div class="form-group">
+                <label for="alice_private">Private Key (a):</label>
+                <input type="number" id="alice_private">
+            </div>
+
+            <button class="btn btn-success" onclick="generateAliceKey()">Generate Random</button>
+
+            <div class="form-group">
+                <label for="alice_public">Public Key (A):</label>
+                <input type="text" id="alice_public" readonly>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Bob's Keys</h2>
+            
+            <div class="form-group">
+                <label for="bob_private">Private Key (b):</label>
+                <input type="number" id="bob_private">
+            </div>
+
+            <button class="btn btn-success" onclick="generateBobKey()">Generate Random</button>
+
+            <div class="form-group">
+                <label for="bob_public">Public Key (B):</label>
+                <input type="text" id="bob_public" readonly>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="computePublicKeys()">Compute Public Keys</button>
+            <button class="btn btn-secondary" onclick="computeSharedSecret()">Compute Shared Secret</button>
+            <button class="btn btn-success" onclick="showFullCalculation()">Show Full Calculation</button>
+            <button class="btn btn-danger" onclick="clearFields()">Clear</button>
+        </div>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div class="output-section">
+            <h2>Output</h2>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>✨ Information Security Project 2025 • Diffie-Hellman Module</p>
+    </footer>
+
+    <script>
+        function loadPreset() {
+            const preset = document.getElementById('preset').value;
+            if (preset) {
+                document.getElementById('prime').value = preset;
+            }
+        }
+
+        async function findRoots() {
+            const prime = parseInt(document.getElementById('prime').value);
+            
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/diffie-hellman/find-roots', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prime: prime })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Primitive roots modulo ${prime}:\n\n${data.roots.join(', ')}\n\nYou can use any of these as 'g' (primitive root).`, 'success');
+                    if (data.roots.length > 0) {
+                        document.getElementById('g').value = data.roots[0];
+                    }
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function generateAliceKey() {
+            const prime = parseInt(document.getElementById('prime').value);
+            
+            try {
+                const response = await fetch('/api/diffie-hellman/generate-private-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prime: prime })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('alice_private').value = data.private_key;
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function generateBobKey() {
+            const prime = parseInt(document.getElementById('prime').value);
+            
+            try {
+                const response = await fetch('/api/diffie-hellman/generate-private-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prime: prime })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('bob_private').value = data.private_key;
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function computePublicKeys() {
+            const prime = parseInt(document.getElementById('prime').value);
+            const g = parseInt(document.getElementById('g').value);
+            const alice_private = parseInt(document.getElementById('alice_private').value);
+            const bob_private = parseInt(document.getElementById('bob_private').value);
+            
+            showSpinner(true);
+
+            try {
+                if (alice_private) {
+                    const response = await fetch('/api/diffie-hellman/compute-public-key', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ g: g, private_key: alice_private, prime: prime })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('alice_public').value = data.public_key;
+                    }
+                }
+
+                if (bob_private) {
+                    const response = await fetch('/api/diffie-hellman/compute-public-key', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ g: g, private_key: bob_private, prime: prime })
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('bob_public').value = data.public_key;
+                    }
+                }
+
+                showOutput('Public keys computed successfully!', 'success');
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function computeSharedSecret() {
+            const prime = parseInt(document.getElementById('prime').value);
+            const alice_private = parseInt(document.getElementById('alice_private').value);
+            const bob_private = parseInt(document.getElementById('bob_private').value);
+            const alice_public = parseInt(document.getElementById('alice_public').value);
+            const bob_public = parseInt(document.getElementById('bob_public').value);
+            
+            showSpinner(true);
+
+            try {
+                const response1 = await fetch('/api/diffie-hellman/compute-shared-secret', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ public_key: bob_public, private_key: alice_private, prime: prime })
+                });
+
+                const data1 = await response1.json();
+                
+                const response2 = await fetch('/api/diffie-hellman/compute-shared-secret', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ public_key: alice_public, private_key: bob_private, prime: prime })
+                });
+
+                const data2 = await response2.json();
+                
+                if (data1.success && data2.success) {
+                    const k1 = data1.shared_secret;
+                    const k2 = data2.shared_secret;
+                    
+                    if (k1 === k2) {
+                        showOutput(`✓ SUCCESS!\n\nShared Secret Key (K) = ${k1}\n\nBoth Alice and Bob have the same secret key!`, 'success');
+                    } else {
+                        showOutput(`✗ ERROR: Keys don't match!\n\nAlice's key: ${k1}\nBob's key: ${k2}`, 'error');
+                    }
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function showFullCalculation() {
+            const prime = parseInt(document.getElementById('prime').value);
+            const g = parseInt(document.getElementById('g').value);
+            const alice_private = parseInt(document.getElementById('alice_private').value);
+            const bob_private = parseInt(document.getElementById('bob_private').value);
+            
+            if (!alice_private || !bob_private) {
+                showOutput('Please enter private keys for both Alice and Bob', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/diffie-hellman/full-calculation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        prime: prime, 
+                        g: g, 
+                        alice_private: alice_private, 
+                        bob_private: bob_private 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('alice_public').value = data.alice_public;
+                    document.getElementById('bob_public').value = data.bob_public;
+                    showOutput(data.calculation, 'info');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        function clearFields() {
+            document.getElementById('alice_private').value = '';
+            document.getElementById('bob_private').value = '';
+            document.getElementById('alice_public').value = '';
+            document.getElementById('bob_public').value = '';
+            document.getElementById('output').textContent = '';
+        }
+
+        function showOutput(message, type = 'info') {
+            const outputBox = document.getElementById('output');
+            outputBox.textContent = message;
+            outputBox.className = 'output-box';
+            
+            if (type === 'success') {
+                outputBox.style.borderColor = '#43e97b';
+            } else if (type === 'error') {
+                outputBox.style.borderColor = '#f5576c';
+            } else {
+                outputBox.style.borderColor = '#2a2a4a';
+            }
+        }
+
+        function showSpinner(show) {
+            const spinner = document.getElementById('spinner');
+            spinner.className = show ? 'spinner active' : 'spinner';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playfair Cipher - Cryptography Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="cipher-page">
+        <a href="/" class="back-button">← Back to Dashboard</a>
+        
+        <div class="cipher-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h1>Playfair Cipher</h1>
+            <p>Digraph substitution cipher with 5x5 matrix</p>
+        </div>
+
+        <div class="form-section">
+            <h2>Input</h2>
+            
+            <div class="form-group">
+                <label for="text">Text:</label>
+                <textarea id="text" placeholder="Enter your text here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="key">Key:</label>
+                <input type="text" id="key" value="KEYWORD" placeholder="Enter keyword">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encrypt()">Encrypt</button>
+                <button class="btn btn-secondary" onclick="decrypt()">Decrypt</button>
+                <button class="btn btn-success" onclick="showMatrix()">Show Matrix</button>
+                <button class="btn btn-danger" onclick="clearFields()">Clear</button>
+            </div>
+        </div>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div class="output-section">
+            <h2>Output</h2>
+            <div class="output-box" id="output"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>✨ Information Security Project 2025 • Playfair Cipher Module</p>
+    </footer>
+
+    <script>
+        async function encrypt() {
+            const text = document.getElementById('text').value;
+            const key = document.getElementById('key').value;
+            
+            if (!text || !key) {
+                showOutput('Please enter text and key', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/playfair/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: text, key: key })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Encryption Successful!\n\n${data.matrix}\n\nCiphertext: ${data.ciphertext}\n\nNote: J is replaced with I`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function decrypt() {
+            const text = document.getElementById('text').value;
+            const key = document.getElementById('key').value;
+            
+            if (!text || !key) {
+                showOutput('Please enter text and key', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/playfair/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ciphertext: text, key: key })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(`Decryption Successful!\n\n${data.matrix}\n\nPlaintext: ${data.plaintext}`, 'success');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        async function showMatrix() {
+            const key = document.getElementById('key').value;
+            
+            if (!key) {
+                showOutput('Please enter key', 'error');
+                return;
+            }
+
+            showSpinner(true);
+
+            try {
+                const response = await fetch('/api/playfair/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: 'A', key: key })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOutput(data.matrix, 'info');
+                } else {
+                    showOutput(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showOutput(`Error: ${error.message}`, 'error');
+            } finally {
+                showSpinner(false);
+            }
+        }
+
+        function clearFields() {
+            document.getElementById('text').value = '';
+            document.getElementById('output').textContent = '';
+        }
+
+        function showOutput(message, type = 'info') {
+            const outputBox = document.getElementById('output');
+            outputBox.textContent = message;
+            outputBox.className = 'output-box';
+            
+            if (type === 'success') {
+                outputBox.style.borderColor = '#43e97b';
+            } else if (type === 'error') {
+                outputBox.style.borderColor = '#f5576c';
+            } else {
+                outputBox.style.borderColor = '#2a2a4a';
+            }
+        }
+
+        function showSpinner(show) {
+            const spinner = document.getElementById('spinner');
+            spinner.className = show ? 'spinner active' : 'spinner';
+        }
+    </script>
+</body>
+</html>
